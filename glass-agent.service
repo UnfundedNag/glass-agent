@@ -1,0 +1,16 @@
+[Unit]
+Description=glass-agent: Hey Even -> local LLM for Even G2
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+EnvironmentFile=/etc/glass-agent.env
+ExecStart=/usr/bin/python3 /opt/glass-agent/glass-agent.py
+DynamicUser=yes
+Restart=on-failure
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+
+[Install]
+WantedBy=multi-user.target
