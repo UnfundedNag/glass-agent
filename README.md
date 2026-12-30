@@ -27,7 +27,12 @@ question arriving twice. glass-agent sits in between:
     Free, no API key. Weather questions never go to web search (stale snippets were wrong by 6 C).
   - `web_search` + `fetch_page` (optional, with [SearXNG](https://github.com/searxng/searxng)): news, people,
     sports, prices. Questions like these are forced to search instead of answering from memory. Web text is treated
-    as untrusted, and `fetch_page` only opens public addresses from the latest results.
+    as untrusted, and `fetch_page` only opens public addresses from the latest results. Searches can be in the
+    local language (`pt-BR`, `es`...), and sites that refuse automated readers are skipped instead of wasting a step.
+    Names that sound like ordinary words ("the view") are tried as building or business names.
+  - `where_am_i` (optional, with Home Assistant and its phone app): your street address and the named buildings
+    around you, so "how much is an apartment in this building?" or "what's this restaurant?" works on a walk.
+    If the phone's last GPS fix is stale, it asks the phone for a fresh one first.
 
 ## Setup
 
@@ -52,6 +57,9 @@ URL `http://<your-server>:3458/v1` and your `AGENT_TOKEN` as the API key. **Veri
 | `LLM_API_KEY` | | Sent as a bearer token to `LLM_URL`, if your server needs one. |
 | `SEARXNG_URL` | | Enables web search. SearXNG needs `json` in `search.formats`. |
 | `HOME_LAT`, `HOME_LON`, `HOME_NAME` | | Location for "what's the weather outside". |
+| `HA_URL`, `HA_TOKEN`, `HA_TRACKER` | | Enables `where_am_i`: Home Assistant URL, a long-lived token, and your phone's `device_tracker.*` entity. |
+| `HA_NOTIFY` | | Your phone's notify service (`mobile_app_<phone>`), used to request a fresh GPS fix. |
+| `BLOCKED_HOSTS` | | Comma-separated sites known to refuse automated readers; others are learned while running. |
 | `UNITS` | `F` | `F` or `C` first. |
 | `TIMEZONE` | `UTC` | Used for "today" and the time in the prompt. |
 | `NO_THINK` | `1` | Sends `chat_template_kwargs.enable_thinking=false` (Qwen and similar). Set `0` if your server rejects it. |
@@ -64,6 +72,9 @@ URL `http://<your-server>:3458/v1` and your `AGENT_TOKEN` as the API key. **Veri
 
 - Keep it on your LAN or VPN. It speaks plain HTTP; if you must expose it, put it behind a TLS reverse proxy.
 - Firewall the port to your phone's address if you can. The token is the only other check.
+- `where_am_i` sends your coordinates to OpenStreetMap (Nominatim and Overpass) to turn them into an address; only
+  the address goes to the model and the search engine. It only runs when a question is about where you are.
+  Leave the `HA_*` settings out to disable it.
 - There are no tools that change anything (no smart-home control, no messages). If you add some, enforce
   confirmations in code, not in the prompt: small models will claim a device changed without calling any tool.
 
