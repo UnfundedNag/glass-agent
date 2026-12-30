@@ -30,6 +30,9 @@ question arriving twice. glass-agent sits in between:
     as untrusted, and `fetch_page` only opens public addresses from the latest results. Searches can be in the
     local language (`pt-BR`, `es`...), and sites that refuse automated readers are skipped instead of wasting a step.
     Names that sound like ordinary words ("the view") are tried as building or business names.
+  - Prices in your currency (optional, `HOME_CURRENCY`): a foreign price like "EUR 450,000" gets "(about US$486,000)"
+    added in code at today's rate (open.er-api.com, Frankfurter as fallback; no key), so the model never guesses
+    a rate. `convert_currency` answers "what's 50 euros in dollars?".
   - `where_am_i` (optional, with Home Assistant and its phone app): your street address and the named buildings
     around you, so "how much is an apartment in this building?" or "what's this restaurant?" works on a walk.
     If the phone's last GPS fix is stale, it asks the phone for a fresh one first.
@@ -59,6 +62,7 @@ URL `http://<your-server>:3458/v1` and your `AGENT_TOKEN` as the API key. **Veri
 | `HOME_LAT`, `HOME_LON`, `HOME_NAME` | | Location for "what's the weather outside". |
 | `HA_URL`, `HA_TOKEN`, `HA_TRACKER` | | Enables `where_am_i`: Home Assistant URL, a long-lived token, and your phone's `device_tracker.*` entity. |
 | `HA_NOTIFY` | | Your phone's notify service (`mobile_app_<phone>`), used to request a fresh GPS fix. |
+| `HOME_CURRENCY` | | Your currency (`USD`, `EUR`...). Foreign prices in answers get your-currency figures added. |
 | `BLOCKED_HOSTS` | | Comma-separated sites known to refuse automated readers; others are learned while running. |
 | `UNITS` | `F` | `F` or `C` first. |
 | `TIMEZONE` | `UTC` | Used for "today" and the time in the prompt. |
